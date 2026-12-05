@@ -74,6 +74,12 @@ pipeline {
                     withCredentials([[$class: 'AmazonWebServicesCredentialsBinding',
                                       credentialsId: 'aws-creds']]) {
                         sh '''
+                            echo "Validating AWS credentials for deploy..."
+                            aws sts get-caller-identity --region $AWS_REGION >/dev/null || {
+                              echo "AWS credential validation failed. Check Jenkins credential 'aws-creds' (key, secret, and account scope)."
+                              exit 1
+                            }
+
                             aws ecr describe-repositories --repository-names $ECR_REPO --region $AWS_REGION \
                               || aws ecr create-repository --repository-name $ECR_REPO --region $AWS_REGION
                             aws ecr get-login-password --region $AWS_REGION | \
