@@ -121,3 +121,22 @@ If assignment is done but access still fails, check SCPs (they can still deny ac
 
 https://904306877765.signin.aws.amazon.com/console
 aws configure sso --profile blank-canvas-sso
+
+1) Confirm Jenkins principal ARN (in pipeline logs)
+
+{
+"UserId": "AROA3AMA22GUDOWMRRYO2:garyboriskin2@gmail.com",
+"Account": "756721308072",
+"Arn": "arn:aws:sts::756721308072:assumed-role/AWSReservedSSO_AccountFullAccessRolePermission_1fd4006ba0ed9094/garyboriskin2@gmail.com"
+}
+
+2) From an admin shell, grant that ARN access to the cluster
+aws eks create-access-entry \
+--cluster-name spring-boot-cluster \
+--principal-arn "arn:aws:sts::756721308072:assumed-role/AWSReservedSSO_AccountFullAccessRolePermission_1fd4006ba0ed9094/garyboriskin2@gmail.com" \
+--region us-east-1
+
+aws eks create-access-entry \
+--cluster-name spring-boot-cluster \
+--principal-arn arn:aws:iam::756721308072:role/AWSReservedSSO_AccountFullAccessRolePermission_1fd4006ba0ed9094 \
+--region us-east-1
