@@ -19,8 +19,8 @@ pipeline {
     environment {
         SPRING_PROFILES_ACTIVE = 'test'
         MAVEN_OPTS     = '-Dmaven.repo.local=.m2/repository'
-        AWS_REGION     = 'us-east-2'
-        AWS_ACCOUNT_ID = '839670623406'
+        AWS_REGION     = 'us-east-1'
+        AWS_ACCOUNT_ID = '756721308072'
         CLUSTER_NAME   = 'spring-boot-cluster'
         ECR_REPO       = 'springboot-eks'
         IMAGE          = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}:${BUILD_NUMBER}"
