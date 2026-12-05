@@ -96,6 +96,7 @@ pipeline {
                               --alias $CLUSTER_NAME
 
                             echo "Validating EKS token and Kubernetes API access..."
+                            aws sts get-caller-identity --region $AWS_REGION
                             aws eks get-token --cluster-name $CLUSTER_NAME --region $AWS_REGION >/dev/null
                             kubectl --kubeconfig "$KUBECONFIG" get ns >/dev/null
 
