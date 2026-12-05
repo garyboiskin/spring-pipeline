@@ -86,10 +86,22 @@ pipeline {
                               docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
                             docker buildx build --platform linux/amd64 -t $IMAGE --push .
 
-                            aws eks update-kubeconfig --name $CLUSTER_NAME --region $AWS_REGION
-                            kubectl apply -f k8s/
-                            kubectl set image deployment/spring-pipeline spring-pipeline=$IMAGE
-                            kubectl rollout status deployment/spring-pipeline --timeout=380s
+                            export KUBECONFIG="$WORKSPACE/.kube/config"
+                            mkdir -p "$(dirname "$KUBECONFIG")"
+
+                            aws eks update-kubeconfig \
+                              --name $CLUSTER_NAME \
+                              --region $AWS_REGION \
+                              --kubeconfig "$KUBECONFIG" \
+                              --alias $CLUSTER_NAME
+
+                            echo "Validating EKS token and Kubernetes API access..."
+                            aws eks get-token --cluster-name $CLUSTER_NAME --region $AWS_REGION >/dev/null
+                            kubectl --kubeconfig "$KUBECONFIG" get ns >/dev/null
+
+                            kubectl --kubeconfig "$KUBECONFIG" apply -f k8s/
+                            kubectl --kubeconfig "$KUBECONFIG" set image deployment/spring-pipeline spring-pipeline=$IMAGE
+                            kubectl --kubeconfig "$KUBECONFIG" rollout status deployment/spring-pipeline --timeout=380s
                         '''
                     }
                 }
