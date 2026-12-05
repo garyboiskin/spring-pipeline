@@ -35,6 +35,13 @@ public class SpringPipelineService {
 
     public Map<String, Object> post(Map<String, Object> body) {
        log.info("Processing POST request payload={}", body);
+
+       //call the repository to save the customer
+         Customer customer = new Customer();
+        customer.setFirstName((String) body.get("firstName"));
+        customer.setLastName((String) body.get("lastName"));
+        customer.setEmail((String) body.get("email"));
+        customerRepository.save(customer);
        return body;
     }
 

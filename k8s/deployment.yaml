@@ -16,10 +16,11 @@ spec:
     spec:
       containers:
         - name: spring-pipeline
-          image: 839670623406.dkr.ecr.us-east-2.amazonaws.com/springboot-eks:latest
+          image: 756721308072.dkr.ecr.us-east-1.amazonaws.com/springboot-eks@sha256:a4dde0b3f66255e8492f8073fa5c1df984fcddb4fab41cc42e800fe18361d720
+
           env:
             - name: SPRING_DATASOURCE_URL
-              value: jdbc:postgresql://postgresdb.cp484oko83ef.us-east-2.rds.amazonaws.com:5432/postgres
+              value: jdbc:postgresql://my-postgres-db.c4xo6eyg055z.us-east-1.rds.amazonaws.com:5432/postgres
             - name: SPRING_DATASOURCE_USERNAME
               valueFrom:
                 secretKeyRef:
