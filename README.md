@@ -1,8 +1,9 @@
 # spring-pipeline
 
-A minimal Spring Boot REST API sample that handles GET, POST, PUT, PATCH, and
-DELETE requests at `/api/requests`. POST, PUT, and PATCH accept a JSON object;
-each response reports the HTTP method and echoes the request body.
+A minimal Spring Boot REST API sample that handles GET and POST at `/api/requests`
+and PUT, PATCH, and DELETE at `/api/requests/{customerId}`. POST, PUT, and PATCH
+accept a JSON object; each response reports the HTTP method and the result.
+For updates, the path ID identifies the customer even if the body contains an ID.
 
 Run the application with Java 17 and Maven:
 
@@ -25,15 +26,31 @@ curl http://localhost:8081/api/requests
 curl -X POST http://localhost:8081/api/requests \
   -H 'Content-Type: application/json' \
   -d '{"firstName":"Mall","lastName":"Gibson","email":"mallgibson@example.com"}'
-curl -X PUT http://localhost:8081/api/requests \
+curl -X PUT http://localhost:8081/api/requests/1 \
   -H 'Content-Type: application/json' \
-  -d '{"name":"updated"}'
-curl -X PATCH http://localhost:8081/api/requests \
+  -d '{"firstName":"Mall","lastName":"Gibson","email":"mall@example.com"}'
+curl -X PATCH http://localhost:8081/api/requests/1 \
   -H 'Content-Type: application/json' \
-  -d '{"name":"changed"}'
-curl -X DELETE http://localhost:8081/api/requests
+  -d '{"firstName":"Mal"}'
+curl -X DELETE http://localhost:8081/api/requests/1
 
 mvn test
+```
+
+## API Docs
+
+OpenAPI/Swagger endpoint docs are available at:
+
+```text
+http://localhost:8081/swagger-ui/index.html
+http://localhost:8081/v3/api-docs
+```
+
+For AWS/EKS deployments, use the same paths on your ELB host:
+
+```text
+http://<your-elb-host>/swagger-ui/index.html
+http://<your-elb-host>/v3/api-docs
 ```
 
 ## Kubernetes
@@ -359,3 +376,33 @@ aws iam create-login-profile \
 --user-name GaryIAM \
 --password 'temppass' \
 --password-reset-required
+
+# Add swagger  to see  the endpoints and test them.  Add the following to application.properties:
+1) Add OpenAPI dependency pom.xal
+<dependency>
+  <groupId>org.springdoc</groupId>
+  <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+  <version>2.6.0</version>
+</dependency>
+2) Add endpoint descriptions in RequestController
+   In src/main/java/com/example/springpipeline/controller/RequestController.java, annotate methods, for example:
+   @Operation(summary = "Get all customers", description = "Returns all customer records.")
+   @ApiResponses({
+   @ApiResponse(responseCode = "200", description = "Successful response"),
+   @ApiResponse(responseCode = "401", description = "Unauthorized")
+   })
+   @GetMapping
+   public Map<String, Object> get(
+#Do the same for POST, PUT, PATCH, DELETE so each endpoint is documented.
+3) Make docs endpoints accessible with your JWT security
+   In your security config, allow these paths:
+.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+4) ) Access docs
+   For local app on port 8081:
+   http://localhost:8081/swagger-ui/index.html
+   http://localhost:8081/v3/api-docs
+   For online (EKS/ELB), same paths on your host:
+   http://<your-elb-host>/swagger-ui/index.html
+   http://<your-elb-host>/v3/api-docs
+
+

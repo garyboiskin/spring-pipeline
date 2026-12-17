@@ -140,3 +140,31 @@ aws eks create-access-entry \
 --cluster-name spring-boot-cluster \
 --principal-arn arn:aws:iam::756721308072:role/AWSReservedSSO_AccountFullAccessRolePermission_1fd4006ba0ed9094 \
 --region us-east-1
+
+Perfect — now we have it: Jenkins runs as arn:aws:iam::756721308072:user/GaryIAM.
+Plan: grant EKS cluster access to GaryIAM, verify policy association, rerun Jenkins.
+Checklist:
+Create access entry for GaryIAM (if missing)
+Associate cluster admin access policy
+Verify attached policy
+Re-run Jenkins deplo
+
+aws eks create-access-entry \
+--cluster-name spring-boot-cluster \
+--principal-arn arn:aws:iam::756721308072:user/GaryIAM \
+--region us-east-1
+
+If it says already exists, continue.
+
+aws eks associate-access-policy \
+--cluster-name spring-boot-cluster \
+--principal-arn arn:aws:iam::756721308072:user/GaryIAM \
+--policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy \
+--access-scope type=cluster \
+--region us-east-1
+
+Verify:
+aws eks list-associated-access-policies \
+--cluster-name spring-boot-cluster \
+--principal-arn arn:aws:iam::756721308072:user/GaryIAM \
+--region us-east-1

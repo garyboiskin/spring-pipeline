@@ -726,6 +726,63 @@ If you use Jenkins deploy stage, update these to match the new account:
 
 These live in `Jenkinsfile` under `environment`.
 
+## create IAM user GaryIAM in AWS
+add permission to the user GaryIAM to access ECR and EKS cluster, and add the user to the group with AdministratorAccess policy attached. SEARCH ADD  two Permissions policies
+AmazonEKSClusterPolicy
+AmazonEC2ContainerRegistryPowerUser
+Add two inline policies to the user GaryIAM to allow access to EKS cluster and ECR repository. The inline policies should look like this:
+{
+"Version": "2012-10-17",
+"Statement": [
+{
+"Effect": "Allow",
+"Action": [
+"eks:DescribeCluster",
+"eks:ListClusters",
+"eks:AccessKubernetesApi"
+],
+"Resource": "arn:aws:eks:us-east-1:756721308072:cluster/spring-boot-cluster"
+}
+]
+}
+-------------------------------
+
+{
+"Version": "2012-10-17",
+"Statement": [
+{
+"Effect": "Allow",
+"Action": [
+"iam:CreateAccessKey",
+"iam:DeleteAccessKey",
+"iam:ListAccessKeys",
+"iam:UpdateAccessKey"
+],
+"Resource": "arn:aws:iam::756721308072:user/GaryIAM"
+}
+]
+}
+# Create access key for the user GaryIAM in. AWS and copy the the key id and secret access key to the local machine. Then update Jenkins > manage> Credentials > ams_creds with new key id and secret access key.
+
+# Get ARN for GaryIAM in AWS console IAM>IAM users> GaryIAM> Summary> ARN: arn:aws:iam::756721308072:user/GaryIAM
+# Create access-entry GaryIAM
+aws eks create-access-entry \
+--cluster-name spring-boot-cluster \
+--principal-arn arn:aws:iam::756721308072:user/GaryIAM \
+--region us-east-1
+
+If it says already exists, continue.
+# Set up access policy for GaryIAM to access the EKS cluster spring-boot-cluster
+aws eks associate-access-policy \
+--cluster-name spring-boot-cluster \
+--principal-arn arn:aws:iam::756721308072:user/GaryIAM \
+--policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy \
+--access-scope type=cluster \
+--region us-east-1
+
+
+
+
 ---
 
 ## 12) Common pitfalls
