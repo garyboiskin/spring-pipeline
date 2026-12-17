@@ -15,8 +15,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.example.springpipeline.dto.CustomerDto;
+
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -58,53 +63,58 @@ class RequestControllerTest {
 
     @Test
     void postHandlesAndReturnsRequestBody() throws Exception {
-        Map<String, Object> body = new HashMap<>();
-        body.put("name", "sample");
-        when(springPipelineService.post(anyMap())).thenReturn(body);
+        CustomerDto dto = new CustomerDto();
+        dto.setFirstName("Alice");
+        dto.setLastName("Smith");
+        dto.setEmail("alice@example.com");
+        Map<String, Object> body = Map.of("customer", dto);
+        when(springPipelineService.post(org.mockito.ArgumentMatchers.any(CustomerDto.class))).thenReturn(body);
 
         mockMvc.perform(post("/api/requests")
                        .contentType("application/json")
-                       .content("{\"name\":\"sample\"}"))
+                       .content("{\"firstName\":\"Alice\",\"lastName\":\"Smith\",\"email\":\"alice@example.com\"}"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.method", is("POST")))
-               .andExpect(jsonPath("$.body.name", is("sample")));
+               .andExpect(jsonPath("$.body.customer.firstName", is("Alice")));
     }
 
     @Test
     void putHandlesAndReturnsRequestBody() throws Exception {
         Map<String, Object> body = new HashMap<>();
-        body.put("name", "sample");
-        when(springPipelineService.put(anyMap())).thenReturn(body);
+        body.put("customer", Map.of("firstName", "sample"));
+        when(springPipelineService.put(eq(1L), any(CustomerDto.class))).thenReturn(body);
 
-        mockMvc.perform(put("/api/requests")
+        mockMvc.perform(put("/api/requests/1")
                        .contentType("application/json")
-                       .content("{\"name\":\"sample\"}"))
+                       .content("{\"firstName\":\"sample\"}"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.method", is("PUT")))
-               .andExpect(jsonPath("$.body.name", is("sample")));
+               .andExpect(jsonPath("$.body.customer.firstName", is("sample")));
+        verify(springPipelineService).put(eq(1L), any(CustomerDto.class));
     }
 
     @Test
     void patchHandlesAndReturnsRequestBody() throws Exception {
         Map<String, Object> body = new HashMap<>();
-        body.put("name", "sample");
-        when(springPipelineService.patch(anyMap())).thenReturn(body);
+        body.put("customer", Map.of("firstName", "sample"));
+        when(springPipelineService.patch(eq(1L), any(CustomerDto.class))).thenReturn(body);
 
-        mockMvc.perform(patch("/api/requests")
+        mockMvc.perform(patch("/api/requests/1")
                        .contentType("application/json")
-                       .content("{\"name\":\"sample\"}"))
+                       .content("{\"firstName\":\"sample\"}"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.method", is("PATCH")))
-               .andExpect(jsonPath("$.body.name", is("sample")));
+               .andExpect(jsonPath("$.body.customer.firstName", is("sample")));
+        verify(springPipelineService).patch(eq(1L), any(CustomerDto.class));
     }
 
     @Test
     void deleteHandlesRequest() throws Exception {
-        when(springPipelineService.delete(Map.of("id", "value"))).thenReturn(Map.of("id", "value"));
+        when(springPipelineService.delete(1L)).thenReturn(Map.of("customerId", 1L));
 
-        mockMvc.perform(delete("/api/requests"))
+        mockMvc.perform(delete("/api/requests/1"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.method", is("DELETE")))
-               .andExpect(jsonPath("$.body.id", is("value")));
+               .andExpect(jsonPath("$.body.customerId", is(1)));
     }
 }
